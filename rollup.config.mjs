@@ -6,12 +6,15 @@ import commonjs from '@rollup/plugin-commonjs';
 import replace from '@rollup/plugin-replace';
 import { terser } from 'rollup-plugin-terser';
 import peerDepsExternal from 'rollup-plugin-peer-deps-external';
-import pkg from './package.json';
-import logicPkg from './logic/package.json';
-import endOfArticlePkg from './end-of-article/package.json';
-import bannerPkg from './banner/package.json';
+import { createRequire } from 'node:module';
 import visualizer from 'rollup-plugin-visualizer';
 import { resolve as resolvePath } from 'path';
+
+const require = createRequire(import.meta.url);
+const pkg = require('./package.json');
+const logicPkg = require('./logic/package.json');
+const endOfArticlePkg = require('./end-of-article/package.json');
+const bannerPkg = require('./banner/package.json');
 
 const extensions = [...DEFAULT_EXTENSIONS, '.ts', '.tsx'];
 
