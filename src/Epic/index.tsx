@@ -1,4 +1,5 @@
 import { css, ThemeProvider } from '@emotion/react';
+import DOMPurify from 'dompurify';
 import React from 'react';
 import {
     brand,
@@ -150,11 +151,22 @@ export const Epic: React.FC<EpicProps> = (props: EpicProps) => {
         return null;
     }
 
-    const paragraphs = parseParagraphs(props.brazeMessageProps).map((paragraph) =>
-        replaceNonArticleCountPlaceholders(paragraph, countryCode),
-    );
+    const sanitizeRichText = (text?: string): string => {
+        if (!text || !DOMPurify.isSupported) {
+            return '';
+        }
 
-    const highlightTextClean = replaceNonArticleCountPlaceholders(highlightedText, countryCode);
+        return DOMPurify.sanitize(replaceNonArticleCountPlaceholders(text, countryCode), {
+            ALLOWED_TAGS: ['b', 'strong', 'i', 'em', 'br', 'a'],
+            ALLOWED_ATTR: ['href'],
+            ALLOWED_URI_REGEXP: /^https:\/\//i,
+            ALLOW_DATA_ATTR: false,
+            ALLOW_ARIA_ATTR: false,
+        });
+    };
+
+    const paragraphs = parseParagraphs(props.brazeMessageProps).map(sanitizeRichText);
+    const highlightTextClean = sanitizeRichText(highlightedText);
 
     const showPrivacyTextBoolean = showPrivacyText === 'true';
 

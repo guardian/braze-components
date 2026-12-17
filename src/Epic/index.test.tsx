@@ -31,6 +31,30 @@ describe('Epic', () => {
             fetchEmail: mockFetchEmail,
         });
 
+        it.each([
+            ...Array.from({ length: 9 }, (_, index) => `paragraph${index + 1}`),
+            'highlightedText',
+        ])('allows only safe rich text in %s', (field) => {
+            const copy = [
+                'Campaign copy',
+                '<b onclick="alert(1)">Bold</b><strong data-test="x" aria-hidden="true">Strong</strong><br><i>Italic</i><em>Emphasis</em>',
+                '<a href="https://example.com" style="color:red" onmouseover="alert(1)">Pay %%CURRENCY_SYMBOL%%1</a>',
+                '<img src="x" onerror="alert(1)"><script>alert(1)</script>',
+                '<a href="javascript:alert(1)">Unsafe</a>',
+                '<a href="jav&#x61;script:alert(1)">Encoded</a>',
+                '<a href="http://example.com">Insecure</a><a href="/relative">Relative</a>',
+            ].join('');
+            const { getByText } = render(
+                <Epic {...baseProps()} brazeMessageProps={{ ...messageProps, [field]: copy }} />,
+            );
+
+            expect(getByText('Campaign copy').innerHTML).toBe(
+                'Campaign copy<b>Bold</b><strong>Strong</strong><br><i>Italic</i><em>Emphasis</em>' +
+                    '<a href="https://example.com">Pay £1</a>' +
+                    '<a>Unsafe</a><a>Encoded</a><a>Insecure</a><a>Relative</a>',
+            );
+        });
+
         it('replaces CURRENCY_SYMBOL for GB (£)', () => {
             const { getByText } = render(<Epic {...baseProps()} />);
 
