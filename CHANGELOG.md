@@ -1,5 +1,11 @@
 # @guardian/braze-components
 
+## 23.0.3
+
+### Patch Changes
+
+-   23f1e1a: Sanitize Epic paragraphs and highlighted text to allow inline formatting and HTTPS links only.
+
 ## 23.0.2
 
 ### Patch Changes
